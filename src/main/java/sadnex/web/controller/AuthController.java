@@ -17,15 +17,19 @@ import sadnex.web.repository.UserStorage;
 import sadnex.web.security.PasswordManager;
 import sadnex.web.security.TokenProvider;
 
+import java.util.Map;
 
 @Path("/auth")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class AuthController {
 
-    @Inject private UserStorage userStorage;
-    @Inject private PasswordManager passwordManager;
-    @Inject private TokenProvider tokenProvider;
+    @Inject
+    private UserStorage userStorage;
+    @Inject
+    private PasswordManager passwordManager;
+    @Inject
+    private TokenProvider tokenProvider;
 
     @POST
     @Path("/login")
@@ -33,7 +37,9 @@ public class AuthController {
         User user = userStorage.findByUsername(credentials.getUsername());
 
         if (user == null || !passwordManager.check(credentials.getPassword(), user.getPasswordHash())) {
-            return Response.status(Response.Status.UNAUTHORIZED).entity("Invalid login or password").build();
+            return Response.status(Response.Status.UNAUTHORIZED)
+                    .entity(Map.of("error", "Invalid login or password"))
+                    .build();
         }
 
         return createAuthResponse(credentials.getUsername());
@@ -44,7 +50,9 @@ public class AuthController {
     @Transactional
     public Response register(@Valid CredentialsDto credentials) {
         if (userStorage.exists(credentials.getUsername())) {
-            return Response.status(Response.Status.CONFLICT).entity("User already exists").build();
+            return Response.status(Response.Status.CONFLICT)
+                    .entity(Map.of("error", "User already exists"))
+                    .build();
         }
 
         User user = new User();
@@ -61,15 +69,25 @@ public class AuthController {
         NewCookie accessCookie = new NewCookie.Builder("ACCESS_TOKEN").value("").path("/").maxAge(0).build();
         NewCookie refreshCookie = new NewCookie.Builder("REFRESH_TOKEN").value("").path("/api/auth/refresh").maxAge(0).build();
 
-        return Response.ok("Logged out").cookie(accessCookie, refreshCookie).build();
+        return Response.ok(Map.of("message", "Logged out"))
+                .cookie(accessCookie, refreshCookie)
+                .build();
     }
 
     @POST
     @Path("/refresh")
     public Response refresh(@CookieParam("REFRESH_TOKEN") String refreshToken) {
+        if (refreshToken == null) {
+            return Response.status(Response.Status.UNAUTHORIZED)
+                    .entity(Map.of("error", "Refresh token missing"))
+                    .build();
+        }
+
         String username = tokenProvider.getUsernameFromToken(refreshToken);
         if (username == null) {
-            return Response.status(Response.Status.UNAUTHORIZED).entity("Invalid refresh token").build();
+            return Response.status(Response.Status.UNAUTHORIZED)
+                    .entity(Map.of("error", "Invalid refresh token"))
+                    .build();
         }
         return createAuthResponse(username);
     }
@@ -88,13 +106,13 @@ public class AuthController {
 
         NewCookie refreshCookie = new NewCookie.Builder("REFRESH_TOKEN")
                 .value(refreshToken)
-                .path("/api/auth/refresh") // Можно ограничить "/api/auth/refresh"
+                .path("/api/auth/refresh")
                 .httpOnly(true)
                 .secure(false) // TODO: HTTP mode, true for HTTPS
                 .maxAge(24 * 60 * 60)
                 .build();
 
-        return Response.ok("Auth successful")
+        return Response.ok(Map.of("message", "Auth successful"))
                 .cookie(accessCookie, refreshCookie)
                 .build();
     }
