@@ -11,19 +11,21 @@ import java.util.List;
 @Stateless
 public class HibernatePointStorage implements PointStorage {
     @PersistenceContext(unitName = "web-lab4")
-    private EntityManager entityManager;
+    private EntityManager em;
 
     @Override
     @Transactional
     public void addPoint(Point point) {
-        entityManager.persist(point);
+        em.persist(point);
     }
 
     @Override
     public List<Point> getPoints(String username) {
-        // TODO
-        return entityManager
-                .createQuery("SELECT p FROM Point AS p ORDER BY p.requestTime DESC", Point.class)
+        return em.createQuery(
+                "SELECT p FROM Point AS p " +
+                        "WHERE p.user.username = :username " +
+                        "ORDER BY p.requestTime DESC", Point.class)
+                .setParameter("username", username)
                 .getResultList();
     }
 
