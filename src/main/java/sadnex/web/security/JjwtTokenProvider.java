@@ -2,18 +2,36 @@ package sadnex.web.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
 
 @ApplicationScoped
 public class JjwtTokenProvider implements TokenProvider {
-    private final SecretKey key = Jwts.SIG.HS256.key().build();
+    private SecretKey key;
     private final long ACCESS_TOKEN_DURATION = 15;
     private final long REFRESH_TOKEN_DURATION = 1440;
+
+    @PostConstruct
+    public void init() {
+        String secretString = System.getenv("JWT_SECRET");
+
+        if (secretString == null || secretString.isEmpty()) {
+            throw new RuntimeException("Environment variable JWT_SECRET is missing!");
+        }
+
+        if (secretString.length() < 32) {
+            throw new RuntimeException("JWT_SECRET must be at least 32 characters long!");
+        }
+
+        this.key = Keys.hmacShaKeyFor(secretString.getBytes(StandardCharsets.UTF_8));
+    }
 
     public String generateAccessToken(String username) {
         return createToken(username, ACCESS_TOKEN_DURATION);
