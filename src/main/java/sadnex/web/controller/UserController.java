@@ -4,6 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.CookieParam;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
@@ -66,6 +67,26 @@ public class UserController {
         if (!currentPrincipal.equals(username)) {
             return Response.status(Response.Status.FORBIDDEN)
                     .entity(Map.of("error", "Access denied"))
+                    .build();
+        }
+
+        User user = userStorage.findByUsername(username);
+        if (user == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+
+        UserProfileDto profile = new UserProfileDto(user.getUsername());
+        return Response.ok(profile).build();
+    }
+
+    @GET
+    @Path("/current")
+    @Secured
+    public Response getCurrentUserProfile(@CookieParam("ACCESS_TOKEN") String accessToken) {
+        String username = tokenProvider.getUsernameFromToken(accessToken);
+        if (username == null) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", "Couldn't get username"))
                     .build();
         }
 
