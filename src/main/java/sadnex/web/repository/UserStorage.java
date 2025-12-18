@@ -10,4 +10,6 @@ public interface UserStorage extends Closeable {
     public boolean exists(String username);
 
     public void addUser(User user);
+
+    public void removeUser(User user);
 }

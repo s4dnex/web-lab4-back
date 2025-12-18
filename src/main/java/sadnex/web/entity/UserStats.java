@@ -1,0 +1,43 @@
+package sadnex.web.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+import lombok.ToString;
+
+@Entity
+@Table(name = "user_stats")
+@Data
+public class UserStats {
+    @Id
+    private long id;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @MapsId
+    @JoinColumn(name = "user_id")
+    @ToString.Exclude
+    private User user;
+
+    @NotNull
+    @Column(name = "level")
+    private long level;
+
+    @NotNull
+    @Column(name = "total_xp")
+    private long totalXp;
+
+    @NotNull
+    @Column(name = "balance")
+    private long balance;
+
+    @NotNull
+    @Column(name = "skill_points")
+    private long skillPoints;
+}

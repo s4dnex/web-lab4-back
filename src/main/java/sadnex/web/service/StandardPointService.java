@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Stateless
-public class StandartPointService implements PointService {
+public class StandardPointService implements PointService {
     @Inject
     private PointStorage pointStorage;
 
@@ -22,6 +22,9 @@ public class StandartPointService implements PointService {
 
     @Inject
     private HitChecker hitChecker;
+
+    @Inject
+    private UserService userService;
 
 
     @Override
@@ -35,6 +38,10 @@ public class StandartPointService implements PointService {
         point.setRequestTime(LocalDateTime.now());
         point.setUser(user);
         point.setHit(hitChecker.checkHit(pointDto));
+
+        if (point.isHit()) {
+            userService.grantHitReward(user.getUserStats());
+        }
 
         pointStorage.addPoint(point);
         return point;

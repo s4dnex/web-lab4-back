@@ -9,4 +9,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UserProfileDto {
     private String username;
+    private long currentXp;
+    private long xpToNextLevel;
+    private long level;
+    private long skillPoints;
+    private long balance;
 }

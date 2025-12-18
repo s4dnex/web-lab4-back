@@ -15,7 +15,10 @@ public class HibernateUserStorage implements UserStorage {
     @Override
     public User findByUsername(String username) {
         try {
-            return em.createQuery("SELECT u FROM User u WHERE u.username = :username", User.class)
+            return em.createQuery(
+                            "SELECT u FROM User u " +
+                                    "LEFT JOIN FETCH u.userStats " +
+                                    "WHERE u.username = :username", User.class)
                     .setParameter("username", username)
                     .getSingleResult();
         } catch (NoResultException e) {
@@ -25,7 +28,9 @@ public class HibernateUserStorage implements UserStorage {
 
     @Override
     public boolean exists(String username) {
-        Long count = em.createQuery("SELECT COUNT(u) FROM User u WHERE u.username = :username", Long.class)
+        Long count = em.createQuery(
+                        "SELECT COUNT(u) FROM User u " +
+                                "WHERE u.username = :username", Long.class)
                 .setParameter("username", username)
                 .getSingleResult();
         return count > 0;
@@ -35,6 +40,11 @@ public class HibernateUserStorage implements UserStorage {
     @Transactional
     public void addUser(User user) {
         em.persist(user);
+    }
+
+    @Override
+    public void removeUser(User user) {
+        em.remove(user);
     }
 
     @Override

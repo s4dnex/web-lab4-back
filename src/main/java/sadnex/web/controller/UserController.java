@@ -17,6 +17,8 @@ import jakarta.ws.rs.core.SecurityContext;
 import sadnex.web.dto.CredentialsDto;
 import sadnex.web.dto.UserProfileDto;
 import sadnex.web.entity.User;
+import sadnex.web.entity.UserStats;
+import sadnex.web.mapper.UserMapper;
 import sadnex.web.repository.UserStorage;
 import sadnex.web.security.PasswordManager;
 import sadnex.web.security.ResponseProvider;
@@ -38,6 +40,8 @@ public class UserController {
     private TokenProvider tokenProvider;
     @Inject
     private ResponseProvider responseProvider;
+    @Inject
+    private UserMapper userMapper;
 
     @POST
     @Transactional
@@ -51,7 +55,13 @@ public class UserController {
         User user = new User();
         user.setUsername(credentials.getUsername());
         user.setPasswordHash(passwordManager.hash(credentials.getPassword()));
-        userStorage.addUser(user);
+
+        UserStats stats = new UserStats();
+        stats.setTotalXp(0);
+        stats.setBalance(100);
+
+        user.setUserStats(stats);
+        stats.setUser(user);
 
         return responseProvider.grantAccessResponse(user.getUsername());
     }
@@ -59,10 +69,9 @@ public class UserController {
     @GET
     @Path("/{username}")
     @Secured
+    @Transactional
     public Response getUserProfile(@PathParam("username") String username,
                                    @Context SecurityContext securityContext) {
-
-
         String currentPrincipal = securityContext.getUserPrincipal().getName();
         if (!currentPrincipal.equals(username)) {
             return Response.status(Response.Status.FORBIDDEN)
@@ -75,13 +84,14 @@ public class UserController {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
 
-        UserProfileDto profile = new UserProfileDto(user.getUsername());
+        UserProfileDto profile = userMapper.toUserProfileDto(user);
         return Response.ok(profile).build();
     }
 
     @GET
     @Path("/current")
     @Secured
+    @Transactional
     public Response getCurrentUserProfile(@CookieParam("ACCESS_TOKEN") String accessToken) {
         String username = tokenProvider.getUsernameFromToken(accessToken);
         if (username == null) {
@@ -95,7 +105,7 @@ public class UserController {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
 
-        UserProfileDto profile = new UserProfileDto(user.getUsername());
+        UserProfileDto profile = userMapper.toUserProfileDto(user);
         return Response.ok(profile).build();
     }
 
@@ -106,7 +116,6 @@ public class UserController {
     public Response updateUserProfile(@PathParam("username") String username,
                                       @Valid CredentialsDto newData,
                                       @Context SecurityContext securityContext) {
-
         String currentPrincipal = securityContext.getUserPrincipal().getName();
         if (!currentPrincipal.equals(username)) {
             return Response.status(Response.Status.FORBIDDEN)
@@ -122,8 +131,6 @@ public class UserController {
         if (newData.getPassword() != null && !newData.getPassword().isEmpty()) {
             user.setPasswordHash(passwordManager.hash(newData.getPassword()));
         }
-
-        // userStorage.update(user); // merge?
 
         return Response.ok(Map.of("message", "Profile updated")).build();
     }
