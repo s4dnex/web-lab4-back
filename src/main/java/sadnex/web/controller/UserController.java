@@ -16,7 +16,9 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import sadnex.web.dto.CredentialsDto;
 import sadnex.web.dto.UserProfileDto;
+import sadnex.web.dto.UserSkillsDto;
 import sadnex.web.entity.User;
+import sadnex.web.entity.UserSkills;
 import sadnex.web.entity.UserStats;
 import sadnex.web.mapper.UserMapper;
 import sadnex.web.repository.UserStorage;
@@ -24,7 +26,9 @@ import sadnex.web.security.PasswordManager;
 import sadnex.web.security.ResponseProvider;
 import sadnex.web.security.Secured;
 import sadnex.web.security.TokenProvider;
+import sadnex.web.service.SkillService;
 
+import java.util.List;
 import java.util.Map;
 
 @Path("/users")
@@ -42,6 +46,8 @@ public class UserController {
     private ResponseProvider responseProvider;
     @Inject
     private UserMapper userMapper;
+    @Inject
+    private SkillService skillService;
 
     @POST
     @Transactional
@@ -60,8 +66,16 @@ public class UserController {
         stats.setTotalXp(0);
         stats.setBalance(100);
 
+        UserSkills skills = new UserSkills();
+        skills.setEchoProtocolLevel(0);
+        skills.setDataMineLevel(0);
+        skills.setRealityGlitchLevel(0);
+        skills.setDaemonGhostLevel(0);
+
         user.setUserStats(stats);
+        user.setUserSkills(skills);
         stats.setUser(user);
+        skills.setUser(user);
 
         return responseProvider.grantAccessResponse(user.getUsername());
     }
@@ -107,6 +121,49 @@ public class UserController {
 
         UserProfileDto profile = userMapper.toUserProfileDto(user);
         return Response.ok(profile).build();
+    }
+
+    @GET
+    @Path("/current/skills")
+    @Secured
+    @Transactional
+    public Response getCurrentUserSkills(@CookieParam("ACCESS_TOKEN") String accessToken) {
+        String username = tokenProvider.getUsernameFromToken(accessToken);
+        if (username == null) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", "Couldn't get username"))
+                    .build();
+        }
+
+        User user = userStorage.findByUsername(username);
+        if (user == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+
+        List<UserSkillsDto> skills = userMapper.toUserSkillsDtos(user);
+        return Response.ok(skills).build();
+    }
+
+    @POST
+    @Path("/current/skills")
+    @Secured
+    @Transactional
+    public Response upgradeCurrentUserSkill(@CookieParam("ACCESS_TOKEN") String accessToken, @Valid UserSkillsDto skillDto) {
+        String username = tokenProvider.getUsernameFromToken(accessToken);
+        if (username == null) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", "Couldn't get username"))
+                    .build();
+        }
+
+        if (userStorage.findByUsername(username) == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+
+        User user = skillService.upgradeSkill(username, skillDto.getCode());
+
+        List<UserSkillsDto> skills = userMapper.toUserSkillsDtos(user);
+        return Response.ok(skills).build();
     }
 
     @POST

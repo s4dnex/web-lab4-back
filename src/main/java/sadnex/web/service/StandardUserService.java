@@ -9,8 +9,8 @@ public class StandardUserService implements UserService {
     private static final long MONEY_PER_HIT = 10;
     private static final long BASE_XP_REQ = 100;
 
-    public void grantHitReward(UserStats stats) {
-        stats.setTotalXp(stats.getTotalXp() + XP_PER_HIT);
+    public void grantHitReward(UserStats stats, double multiplier) {
+        stats.setTotalXp(stats.getTotalXp() + (long) (XP_PER_HIT * multiplier));
         stats.setBalance(stats.getBalance() + MONEY_PER_HIT);
 
         while (stats.getTotalXp() >= getXpThresholdForNextLevel(stats.getLevel())) {

@@ -17,9 +17,10 @@ import lombok.ToString;
 @Data
 public class UserStats {
     @Id
+    @Column(name = "user_id")
     private long id;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne(optional = false, fetch = FetchType.LAZY)
     @MapsId
     @JoinColumn(name = "user_id")
     @ToString.Exclude

@@ -18,6 +18,7 @@ public class HibernateUserStorage implements UserStorage {
             return em.createQuery(
                             "SELECT u FROM User u " +
                                     "LEFT JOIN FETCH u.userStats " +
+                                    "LEFT JOIN FETCH u.userSkills " +
                                     "WHERE u.username = :username", User.class)
                     .setParameter("username", username)
                     .getSingleResult();
