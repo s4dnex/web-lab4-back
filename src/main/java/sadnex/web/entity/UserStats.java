@@ -8,9 +8,12 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.ToString;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Table(name = "user_stats")
@@ -41,4 +44,10 @@ public class UserStats {
     @NotNull
     @Column(name = "skill_points")
     private long skillPoints;
+
+    @NotNull
+    @Column(name = "psyche_level")
+    @Min(0)
+    @Max(100)
+    private long psycheLevel;
 }

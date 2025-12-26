@@ -17,6 +17,7 @@ import jakarta.ws.rs.core.SecurityContext;
 import sadnex.web.dto.CredentialsDto;
 import sadnex.web.dto.UserProfileDto;
 import sadnex.web.dto.UserSkillsDto;
+import sadnex.web.dto.UserStatusDto;
 import sadnex.web.entity.User;
 import sadnex.web.entity.UserSkills;
 import sadnex.web.entity.UserStats;
@@ -164,6 +165,30 @@ public class UserController {
 
         List<UserSkillsDto> skills = userMapper.toUserSkillsDtos(user);
         return Response.ok(skills).build();
+    }
+
+    @POST
+    @Path("/current/status")
+    @Secured
+    @Transactional
+    public Response updateCurrentUserStatus(@CookieParam("ACCESS_TOKEN") String accessToken, @Valid UserStatusDto statusDto) {
+        String username = tokenProvider.getUsernameFromToken(accessToken);
+        if (username == null) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(Map.of("error", "Couldn't get username"))
+                    .build();
+        }
+
+        User user = userStorage.findByUsername(username);
+
+        if (user == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+
+        user.getUserStats().setPsycheLevel(statusDto.getPsycheLevel());
+        UserProfileDto profile = userMapper.toUserProfileDto(user);
+        
+        return Response.ok(profile).build();
     }
 
     @POST

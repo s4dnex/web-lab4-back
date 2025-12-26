@@ -14,4 +14,5 @@ public class UserProfileDto {
     private long level;
     private long skillPoints;
     private long balance;
+    private long psycheLevel;
 }

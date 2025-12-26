@@ -32,6 +32,7 @@ public class UserMapper {
         userProfile.setXpToNextLevel(
                 userService.getXpThresholdForNextLevel(currentLevel) - userService.getXpStartForCurrentLevel(currentLevel)
         );
+        userProfile.setPsycheLevel(user.getUserStats().getPsycheLevel());
         return userProfile;
     }
 

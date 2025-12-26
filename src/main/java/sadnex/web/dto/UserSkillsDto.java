@@ -13,7 +13,7 @@ public class UserSkillsDto {
     private String code;
     private String name;
     private String description;
-    private int currentLevel;
-    private int maxLevel;
-    private int costNext;
+    private long currentLevel;
+    private long maxLevel;
+    private long costNext;
 }
