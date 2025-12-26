@@ -33,7 +33,7 @@ public class PointController {
     @POST
     public Response checkPoint(@Valid PointDto dto) {
         String username = securityContext.getUserPrincipal().getName();
-        Point result = pointService.addPoint(dto, username);
+        List<Point> result = pointService.processPointRequest(dto, username);
         return Response.ok(result).build();
     }
 

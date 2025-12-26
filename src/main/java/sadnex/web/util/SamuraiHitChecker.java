@@ -29,7 +29,7 @@ public class SamuraiHitChecker implements HitChecker {
             if (svgStream == null) {
                 throw new RuntimeException("SVG file not found in resources!");
             }
-            // Конвертируем SVG в BufferedImage
+
             BufferedImageTranscoder transcoder = new BufferedImageTranscoder();
             transcoder.addTranscodingHint(ImageTranscoder.KEY_WIDTH, (float) IMAGE_WIDTH);
             transcoder.addTranscodingHint(ImageTranscoder.KEY_HEIGHT, (float) IMAGE_HEIGHT);
@@ -53,8 +53,8 @@ public class SamuraiHitChecker implements HitChecker {
         BigDecimal decimalR = new BigDecimal(pointDto.getR());
 
         BigDecimal pixelsPerUnit = BigDecimal.valueOf(IMAGE_WIDTH)
-                .divide(new BigDecimal("2.5"), MATH_CONTEXT)
-                .divide(decimalR, MATH_CONTEXT);
+                .divide(new BigDecimal("2.5"), MATH_CONTEXT);
+        // .divide(decimalR, MATH_CONTEXT);
 
         BigDecimal xNorm = pointDto.getX().divide(decimalR, MATH_CONTEXT);
         BigDecimal yNorm = pointDto.getY().divide(decimalR, MATH_CONTEXT);

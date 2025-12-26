@@ -25,7 +25,7 @@ public class Point {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "point_id")
-    private int id;
+    private long id;
 
     @Column(name = "x", precision = 20, scale = 15)
     private BigDecimal x;
