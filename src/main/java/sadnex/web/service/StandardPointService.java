@@ -43,8 +43,8 @@ public class StandardPointService implements PointService {
         int shots = 1 + skills.getEchoProtocolLevel();
 
         for (int i = 0; i < shots; i++) {
-            BigDecimal spreadX = (i == 0) ? pointDto.getX() : pointDto.getX().add(BigDecimal.valueOf((random.nextDouble() - 0.5) * 0.5));
-            BigDecimal spreadY = (i == 0) ? pointDto.getY() : pointDto.getY().add(BigDecimal.valueOf((random.nextDouble() - 0.5) * 0.5));
+            BigDecimal spreadX = (i == 0) ? pointDto.getX() : pointDto.getX().add(BigDecimal.valueOf((random.nextDouble() - 0.5) * 0.25).multiply(new BigDecimal(pointDto.getR())));
+            BigDecimal spreadY = (i == 0) ? pointDto.getY() : pointDto.getY().add(BigDecimal.valueOf((random.nextDouble() - 0.5) * 0.25).multiply(new BigDecimal(pointDto.getR())));
 
             PointDto currentShot = new PointDto(spreadX, spreadY, pointDto.getR());
             Point point = addPoint(currentShot, user);
