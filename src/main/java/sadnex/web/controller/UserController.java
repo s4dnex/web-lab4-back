@@ -78,6 +78,8 @@ public class UserController {
         stats.setUser(user);
         skills.setUser(user);
 
+        userStorage.addUser(user);
+
         return responseProvider.grantAccessResponse(user.getUsername());
     }
 
@@ -187,7 +189,7 @@ public class UserController {
 
         user.getUserStats().setPsycheLevel(statusDto.getPsycheLevel());
         UserProfileDto profile = userMapper.toUserProfileDto(user);
-        
+
         return Response.ok(profile).build();
     }
 
